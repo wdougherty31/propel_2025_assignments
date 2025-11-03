@@ -1,0 +1,68 @@
+# questions:
+# What are the dependent variables, independent variables, and other covariates included in this study? 
+    # dependent variable:  ataxia severity, trunk function, balance confidence, gait speed, lower limb motor function, quality of life, health status and falls rate
+    # independent variables: core stability exercises (CSE) 
+    # covariates (other variables that affect outcome but are not main independent variable): demographics (sex, age, weight, height, BMI, etc.)
+
+# What conclusions were drawn, and which statistical tests were used to draw those conclusions? 
+    # conclusions: no statistical differences for ataxia severity and trunk function between groups with and without CSE, but statistical differences for balance confidence, gait speed, quality of life, health status and falls rate between groups with and without CSE
+    # statistical tests: ANOVA, Chi-square
+
+# What other statistical tests were conducted but did not yield a statistically significant conclusion? 
+    # non statistically significant results were also obtained with ANOVA; no other statistical tests were used
+
+# ChatGPT Prompts:
+    # what statistical test function in R should I use for categorical data?
+
+```{r}
+setwd("C:/Users/Will/Desktop/week_5_assignment")
+
+library(tidyverse)
+
+df <- readxl::read_excel("Repositori Core Ataxia 16 5 2023.xlsx")
+```
+
+```{r}
+# "Twenty-three HA individuals were recruited (51.8 ± 11.10 years)." (descriptive statistics)
+conclusion_1 <- df %>%
+    summarise(
+        mean_age = mean(Edat),
+        sd_age = sd(Edat),
+        n = n()
+    )
+print(conclusion_1)
+```
+
+```{r}
+# "No statistical differences between groups for ataxia severity and trunk function were observed." 
+sharpes_wilk <- shapiro.test(df$Sara_Total_5) # normally distributed -> t-test
+print(sharpes_wilk)
+ataxia_severity <- t.test(Sara_Total_5 ~ Grup, data = df) # small continuous dataset between two groups -> t-test
+print(ataxia_severity)
+
+sharpes_wilk <- shapiro.test(df$TIS_Total_5) # normally distributed -> t-test
+print(sharpes_wilk)
+trunk_function <- t.test(TIS_Total_5 ~ Grup, data = df) # small continuous dataset between two groups -> t-test
+print(trunk_function)
+```
+
+```{r}
+# "However, were differences for balance confidence, gait speed, quality of life, and falls rate in HA individuals." 
+sharpes_wilk <- shapiro.test(df$ABC_Equilibrio_5) # NON normally distributed -> Wilcoxon test
+print(sharpes_wilk)
+balance_confidence <- wilcox.test(ABC_Equilibrio_5 ~ Grup, data = df) # small continuous dataset between two groups -> t-test
+print(balance_confidence)
+
+sharpes_wilk <- shapiro.test(df$Velocitat_4metres_5) # normally distributed -> t-test
+print(sharpes_wilk)
+gait_speed <- t.test(Velocitat_4metres_5 ~ Grup, data = df) # small continuous dataset between two groups -> t-test
+print(gait_speed)
+
+sharpes_wilk <- shapiro.test(df$EQ_5D_Total_5) # normally distributed -> t-test
+print(sharpes_wilk)
+quality_of_life <- t.test(EQ_5D_Total_5 ~ Grup, data = df) # small continuous dataset between two groups -> t-test
+print(quality_of_life)
+
+falls_rate <- fisher.test(table(df$Grup, df$Caigudes_Post_5)) # small categorical dataset between two groups -> fisher test
+print(falls_rate)
+```
